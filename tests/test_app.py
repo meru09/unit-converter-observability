@@ -30,3 +30,8 @@ def test_invalid_conversion_returns_400():
 def test_error_endpoint_returns_500():
     response = client.get("/error")
     assert response.status_code == 500
+    
+def test_metrics_exposed():
+    client.get("/health")
+    body = client.get("/metrics").text
+    assert "http_requests_total" in body

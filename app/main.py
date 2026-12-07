@@ -6,7 +6,8 @@ import time
 from datetime import datetime, timezone
 
 from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_latest
 
 STUDENT_ID = os.getenv("STUDENT_ID", "YOUR_STUDENT_ID")
 STUDENT_NAME = os.getenv("STUDENT_NAME", "Your Name")
@@ -35,6 +36,16 @@ handler = logging.StreamHandler(sys.stdout)
 handler.setFormatter(JsonFormatter())
 logger.addHandler(handler)
 
+REQUESTS = Counter(
+    "http_requests_total", "Total HTTP requests", ["method", "endpoint", "status"]
+)
+LATENCY = Histogram(
+    "http_request_duration_seconds",
+    "Request latency in seconds",
+    ["endpoint"],
+    buckets=(0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 3, 5),
+)
+
 
 # ---------- App ----------
 app = FastAPI(title=f"Unit Converter - {STUDENT_NAME} ({STUDENT_ID})")
@@ -59,16 +70,26 @@ def convert_value(value: float, src: str, dst: str) -> float:
 
 
 @app.middleware("http")
-async def log_requests(request: Request, call_next):
+async def observe_requests(request: Request, call_next):
     start = time.perf_counter()
-    response = await call_next(request)
-    duration_ms = round((time.perf_counter() - start) * 1000, 1)
-    if request.url.path != "/health":  # skip noisy health checks
-        logger.info(
-            f"{request.method} {request.url.path} -> {response.status_code}",
-            extra={"fields": {"status": response.status_code, "duration_ms": duration_ms}},
-        )
-    return response
+    status = 500
+    try:
+        response = await call_next(request)
+        status = response.status_code
+        return response
+    finally:
+        duration = time.perf_counter() - start
+        route = request.scope.get("route")
+        endpoint = route.path if route else "unmatched"
+        if endpoint != "/metrics":
+            REQUESTS.labels(request.method, endpoint, str(status)).inc()
+            LATENCY.labels(endpoint).observe(duration)
+        if endpoint not in ("/metrics", "/health"):
+            logger.info(
+                f"{request.method} {endpoint} -> {status}",
+                extra={"fields": {"endpoint": endpoint, "status": status,
+                                  "duration_ms": round(duration * 1000, 1)}},
+            )
 
 
 @app.get("/health")
@@ -97,3 +118,8 @@ def slow():
 def error():
     logger.error("Simulated failure on /error")
     return JSONResponse(status_code=500, content={"error": "simulated failure"})
+
+
+@app.get("/metrics")
+def metrics():
+    return Response(generate_latest(), media_type=CONTENT_TYPE_LATEST)
