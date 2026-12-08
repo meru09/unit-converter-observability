@@ -5,7 +5,7 @@
         "builtIn": 1,
         "datasource": {
           "type": "grafana",
-          "uid": "p-- Grafana --"
+          "uid": "-- Grafana --"
         },
         "enable": true,
         "hide": true,
@@ -21,6 +21,82 @@
   "id": 1,
   "links": [],
   "panels": [
+    {
+      "datasource": {
+        "default": false,
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "id": 7,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": false,
+        "showCommonLabels": false,
+        "showLabels": false,
+        "showTime": false,
+        "sortOrder": "Descending",
+        "wrapLogMessage": false
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "{app=\"unit-converter\"}",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "All logs",
+      "type": "logs"
+    },
+    {
+      "datasource": {
+        "default": false,
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "id": 6,
+      "options": {
+        "dedupStrategy": "none",
+        "enableLogDetails": true,
+        "prettifyLogMessage": false,
+        "showCommonLabels": false,
+        "showLabels": false,
+        "showTime": false,
+        "sortOrder": "Descending",
+        "wrapLogMessage": false
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "editorMode": "code",
+          "expr": "{app=\"unit-converter\", level=\"error\"}",
+          "queryType": "range",
+          "refId": "A"
+        }
+      ],
+      "title": "Error logs",
+      "type": "logs"
+    },
     {
       "datasource": {
         "default": false,
@@ -53,7 +129,7 @@
         "h": 7,
         "w": 9,
         "x": 0,
-        "y": 0
+        "y": 8
       },
       "id": 1,
       "options": {
@@ -156,7 +232,7 @@
         "h": 7,
         "w": 9,
         "x": 9,
-        "y": 0
+        "y": 8
       },
       "id": 2,
       "options": {
@@ -253,7 +329,7 @@
         "h": 7,
         "w": 9,
         "x": 0,
-        "y": 7
+        "y": 15
       },
       "id": 4,
       "options": {
@@ -351,7 +427,7 @@
         "h": 7,
         "w": 9,
         "x": 9,
-        "y": 7
+        "y": 15
       },
       "id": 3,
       "options": {
@@ -415,7 +491,7 @@
         "h": 4,
         "w": 12,
         "x": 0,
-        "y": 14
+        "y": 22
       },
       "id": 5,
       "options": {
@@ -461,7 +537,7 @@
     "list": []
   },
   "time": {
-    "from": "now-5m",
+    "from": "now-1h",
     "to": "now"
   },
   "timepicker": {},

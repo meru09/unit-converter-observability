@@ -11,6 +11,7 @@ from prometheus_client import CONTENT_TYPE_LATEST, Counter, Histogram, generate_
 
 STUDENT_ID = os.getenv("STUDENT_ID", "YOUR_STUDENT_ID")
 STUDENT_NAME = os.getenv("STUDENT_NAME", "Your Name")
+LOG_FILE = os.getenv("LOG_FILE", "")
 
 
 # ---------- Logging ----------
@@ -35,6 +36,11 @@ logger.propagate = False
 handler = logging.StreamHandler(sys.stdout)
 handler.setFormatter(JsonFormatter())
 logger.addHandler(handler)
+
+if LOG_FILE:
+    file_handler = logging.FileHandler(LOG_FILE)
+    file_handler.setFormatter(JsonFormatter())
+    logger.addHandler(file_handler)
 
 REQUESTS = Counter(
     "http_requests_total", "Total HTTP requests", ["method", "endpoint", "status"]
