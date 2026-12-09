@@ -60,8 +60,8 @@ done
 ```
 
 ## See the results
-- **Metrics:** Open **Grafana** (`http://localhost:3000` → **Dashboards**) to view total request rate, HTTP status code distribution (`2xx`, `4xx`, `5xx`), and p95/p99 request latency.
-- **Alerts:** Navigate to **Prometheus** (`http://localhost:9090/alerts`) or **Grafana** (**Alerting → Alert rules**). Trigger an alert by repeatedly hitting `/error` (for high 5xx error rate) or `/slow` (for high response latency).
+- **Metrics:** Open **Grafana** (`http://localhost:3000` → **Dashboards** → **Unit Converter Dashboard - Meriem - 20222022626**) to view total request rate, HTTP status code distribution (`2xx`, `4xx`, `5xx`), and p95/p99 request latency.
+- **Alerts:** Navigate to **Prometheus** (`http://localhost:9090/alerts`) or **Grafana** (**Alerting → Alert rules**) to inspect `HighErrorRate` and `AppDown`. Trigger `HighErrorRate` by repeatedly hitting `/error` (exceeds 5% 5xx error rate for 30s).
 - **Logs:** Go to **Grafana → Explore → Loki**, and query `{app="unit-converter"}` and `{app="unit-converter", level="error"}`.
 
 ## Run the tests
